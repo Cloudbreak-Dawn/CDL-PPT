@@ -124,6 +124,8 @@ CDL-PPT/
 └── package.json    只有 scripts，无依赖
 ```
 
+新电脑从零部署看 [docs/DEPLOY.md](docs/DEPLOY.md)（三档体积、分步命令、离线包清单）。
+
 推荐阅读顺序：`docs/WORKFLOW.md`（判断树 + 命令 + 期望数字）→ `docs/PITFALLS.md`（踩过的坑）→ `docs/DESIGN-NOTES.md`（为什么这样设计）。
 
 ## build_mixed.py：从 JSON 生成原生 pptx
