@@ -159,22 +159,19 @@ check('D7', 'pptx_check.py 可编译', () => {
 
 // D8 「要不要转换为可编辑」这道单选题必须还在（防止文档改着改着把这道闸门弄丢）
 check('D8', '可编辑闸门三处齐备', () => {
+  // 技能布局读 skills/，仓库布局读 docs/ —— 两种路径都给，别用 basename 拼（会拼成 SKILL-SKILL.md）
   const spots = [
-    ['ppt/SKILL.md', '要不要转换为可编辑'],
-    ['ppt-image-to-editable/SKILL.md', '这份要不要转换成可编辑'],
+    [[sh('ppt\\SKILL.md'), path.join(ROOT, 'docs', 'SKILL-ppt.md')], '要不要转换为可编辑'],
+    [[sh('ppt-image-to-editable\\SKILL.md'), path.join(ROOT, 'docs', 'SKILL-image-to-editable.md')], '这份要不要转换成可编辑'],
   ];
   const miss = [];
-  for (const [rel, needle] of spots) {
-    const cands = [
-      path.join(SKILLS, rel.replace('/', '\\')),
-      path.join(ROOT, 'docs', 'SKILL-' + path.basename(rel)),
-    ];
+  for (const [cands, needle] of spots) {
     const hit = cands.find((f) => existsSync(f) && readFileSync(f, 'utf8').includes(needle));
-    if (!hit) miss.push(rel);
+    if (!hit) miss.push(path.basename(cands[1]));
   }
   const flowCands = [path.join(ROOT, 'docs', 'WORKFLOW.md'), path.join(ROOT, '交接_PPT工作流_20261213.md')];
   const flow = flowCands.find((f) => existsSync(f) && readFileSync(f, 'utf8').includes('要不要转换为可编辑'));
-  if (!flow) miss.push('WORKFLOW');
+  if (!flow) miss.push('WORKFLOW.md');
   if (miss.length) throw new Error(`找不到该问句：${miss.join('、')}`);
   return `${spots.length + 1} 处`;
 });

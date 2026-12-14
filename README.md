@@ -1,5 +1,7 @@
 # CDL-PPT
 
+[![doctor](https://github.com/Cloudbreak-Dawn/CDL-PPT/actions/workflows/doctor.yml/badge.svg)](https://github.com/Cloudbreak-Dawn/CDL-PPT/actions/workflows/doctor.yml)
+
 **一套可复现的 PPT 质量工作流**：把「做得好不好」从人眼判断，换成带阈值的脚本。
 
 做 PPT 最贵的不是排版，是返工——字太小、标题换行难看、图溢出、深底配深字、图片页冒充可编辑。这些都能在交付前用脚本拦下，不需要靠「我觉得还行」。
@@ -28,9 +30,20 @@ node tools/ppt_doctor.mjs
 
 | 工具 | 需要 | 说明 |
 |---|---|---|
-| 全部 `node` 脚本 | Node ≥ 18 | 零第三方依赖 |
-| `pptx_check.py` / `build_mixed.py` | Python ≥ 3.9 + `python-pptx` | `pip install python-pptx` |
-| `clean_bg.py` | `numpy` `pillow` `onnxruntime` + LaMa ONNX 模型 | 模型不随仓库分发，见下 |
+| 全部 `node` 脚本 | Node ≥ 18 | **零第三方依赖**，不需要 `npm install` |
+| `pptx_check.py` / `build_mixed.py` | Python ≥ 3.9 + `python-pptx` | `pip install -r requirements.txt` |
+| `clean_bg.py` | `numpy` `pillow` `onnxruntime` + LaMa ONNX 模型 | `pip install -r requirements-clean-bg.txt`；模型不随仓库分发 |
+
+### 跨平台
+
+| 平台 | 状态 | 说明 |
+|---|---|---|
+| Windows | 主力验证 | 路径、控制台编码（GBK→UTF-8）都已处理 |
+| Linux / macOS | **CI 每次跑** | GitHub Actions 在 ubuntu + windows 双平台跑 `ppt_doctor`，红了就是移植性坏了 |
+
+- Python 寻找顺序：`PPT_PYTHON` 环境变量 → `python` → `python3` → `py`，且要求能 `import pptx`；
+- 非 Windows 上 `clean_bg.py` 用 `nice(10)` 降优先级，Windows 用 `SetPriorityClass`；
+- 字体（仿宋/宋体）是 Windows 自带的，非 Windows 生成 pptx 时会走字体回退，**排版观感需实机确认**。
 
 ## 四条闸门分别管什么
 

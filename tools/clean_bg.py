@@ -26,16 +26,19 @@ Lama 要点（踩过的坑）:
 """
 import argparse
 import json
+import os
+import sys
 
-import numpy as np
-from PIL import Image
+try:
+    import numpy as np
+    from PIL import Image
+except ImportError as e:  # 缺依赖时给一句人话，而不是 traceback
+    sys.exit("缺依赖：pip install -r requirements-clean-bg.txt\n  原始错误：" + str(e))
 
 try:
     import cv2
 except Exception:
     cv2 = None
-
-import os
 
 # LaMa ONNX 模型不随仓库分发：设为环境变量 LAMA_MODEL 或改这里
 LAMA_MODEL = os.environ.get("LAMA_MODEL", "lama_fp32.onnx")
@@ -61,11 +64,18 @@ def get_lama():
 
 
 def _set_priority(low_impact: bool):
-    """low_impact=True 时降到 BelowNormal，避免 CPU 推理把整机拖垮（用户可以同时打游戏）"""
+    """low_impact=True 时降优先级，避免 CPU 推理把整机拖垮（用户可以同时打游戏）
+
+    Windows 用 SetPriorityClass(BELOW_NORMAL)，POSIX 用 nice(10)；其他平台直接跳过。
+    """
+    if not low_impact:
+        return
     try:
-        import ctypes
-        cls = 0x00004000 if low_impact else 0x00000020  # BELOW_NORMAL : NORMAL
-        ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), cls)
+        if sys.platform == "win32":
+            import ctypes
+            ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x00004000)
+        else:
+            os.nice(10)
     except Exception:
         pass
 

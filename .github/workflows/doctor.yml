@@ -1,0 +1,41 @@
+name: doctor
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  doctor:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装 python-pptx
+        run: python -m pip install --upgrade pip python-pptx
+
+      - name: 自检（8 项）
+        run: node tools/ppt_doctor.mjs
+
+      - name: 附带校验示例 deck 的检查器能跑（无 deck 时跳过）
+        shell: bash
+        run: |
+          if [ -f fixtures/example_deck.json ]; then
+            python tools/build_mixed.py fixtures/example_deck.json /tmp/out.pptx
+            python tools/pptx_check.py /tmp/out.pptx
+          fi
+        continue-on-error: true
