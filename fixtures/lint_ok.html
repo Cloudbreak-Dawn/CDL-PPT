@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>lint 阳性对照（必须通过）</title>
+<style>
+  :root{--primary:#9c1c1f;--accent:#c3a063;--bg:#fbf8f2;--card-bg:#f5efe3;--text:#1e1b18;--text-light:#776e61}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:"Microsoft YaHei UI",sans-serif}
+  .slide{display:none;position:relative;width:100vw;height:100vh;padding:6vh 6vw;overflow:hidden}
+  .slide.active{display:flex;flex-direction:column}
+  .slide.accent{background:var(--primary);color:#fff}
+  .slide-title{font-size:44px;line-height:1.2;color:var(--accent)}
+  .lead{font-size:20px;line-height:1.6;margin-top:4vh;max-width:70ch}
+  .card-row{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw;margin-top:5vh}
+  .card{background:var(--card-bg);border-left:3px solid var(--accent);padding:2.4vh 1.6vw;font-size:17px;line-height:1.6}
+  .nav-arrows,.nav-dots,.slide-counter{position:fixed}
+  .fade-up{animation:none}
+</style>
+</head>
+<body>
+<div class="slides-wrapper">
+  <section class="slide slide-cover active" data-layout="C1" data-theme="accent">
+    <h1 class="slide-title fade-up">把图片型 PPT 变成能改的稿子</h1>
+    <p class="lead fade-up">校验器不是限制，是把「我看过了」换成「可复现的数字」。</p>
+  </section>
+  <section class="slide slide-content" data-layout="C4" data-theme="light">
+    <h2 class="slide-title fade-up">三件事决定交付质量</h2>
+    <div class="card-row fade-up">
+      <div class="card">版式白名单：不在名单里的结构直接拦下</div>
+      <div class="card">渲染测量：溢出多少 px、底部空多少 px</div>
+      <div class="card">配色闸门：对比度不够不许上屏</div>
+    </div>
+  </section>
+</div>
+<div class="nav-arrows"><button class="nav-arrow">◀</button><button class="nav-arrow">▶</button></div>
+<div class="nav-dots"><span class="nav-dot active"></span><span class="nav-dot"></span></div>
+<div class="slide-counter">01 / 02</div>
+</body>
+</html>

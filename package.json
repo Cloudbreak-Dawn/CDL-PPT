@@ -1,0 +1,14 @@
+{
+  "name": "cdl-ppt",
+  "version": "1.0.0",
+  "description": "Reproducible quality gates for PowerPoint decks: lint, rendered measurement, contrast, and pptx object checks.",
+  "type": "module",
+  "scripts": {
+    "doctor": "node tools/ppt_doctor.mjs",
+    "lint": "node tools/lint_deck.mjs fixtures/lint_ok.html",
+    "check:pptx": "python tools/pptx_check.py"
+  },
+  "keywords": ["pptx", "slides", "lint", "accessibility", "wcag", "pptx-check"],
+  "license": "MIT",
+  "engines": { "node": ">=18" }
+}

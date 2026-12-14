@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>lint 阴性对照（必须拦下 5 类错）</title>
+<style>
+:root{--primary:#9c1c1f;--bg:#fbf8f2;--text:#1e1b18}
+body{margin:0;background:var(--bg)}
+.slide{display:none;width:100vw;height:100vh}
+.slide.active{display:block}
+.nav-arrows,.nav-dots,.slide-counter{position:fixed}
+</style></head>
+<body>
+<!-- 故意写坏：裸 hex / 缺 data-image-slot / 字号 11px / 小字配 weight300 / SVG 里写字 -->
+<div class="slides-wrapper">
+<section class="slide active" data-layout="C1" data-theme="accent"><h1 style="font-size:44px;color:#fff">封面</h1></section>
+<section class="slide" data-layout="C4" data-theme="light">
+<h2 style="font-size:34px">三卡</h2>
+<p style="font-size:11px">字号过小</p>
+<p style="font-size:16px;font-weight:300">小字细体</p>
+<svg width="200" height="40"><text x="0" y="20">SVG 里的字</text></svg>
+<img src="images/a.png" alt="no slot">
+</section>
+</div>
+<div class="nav-arrows"></div><div class="nav-dots"></div><div class="slide-counter"></div>
+<span class="fade-up"></span>
+</body></html>
