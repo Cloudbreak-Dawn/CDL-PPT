@@ -2,156 +2,68 @@
 
 [![doctor](https://github.com/Cloudbreak-Dawn/CDL-PPT/actions/workflows/doctor.yml/badge.svg)](https://github.com/Cloudbreak-Dawn/CDL-PPT/actions/workflows/doctor.yml)
 
-**一套可复现的 PPT 质量工作流**：把「做得好不好」从人眼判断，换成带阈值的脚本。
+**把做 PPT 的经验固化成几条命令，交付前跑一遍，少返工。**
 
-做 PPT 最贵的不是排版，是返工——字太小、标题换行难看、图溢出、深底配深字、图片页冒充可编辑。这些都能在交付前用脚本拦下，不需要靠「我觉得还行」。
+## 它解决什么问题
 
-```
-┌─────────────────────────────────────────────┐
-│  ppt_doctor.mjs   ← 一条命令自检整套工具链    │
-│  ├─ lint_deck.mjs        HTML deck 静态闸门   │
-│  ├─ measure_deck.mjs     HTML deck 渲染测量   │
-│  ├─ palette_check.mjs    配色对比度闸门       │
-│  └─ pptx_check.py        pptx 静态闸门        │
-└─────────────────────────────────────────────┘
-```
+做完一份 PPT，最怕临门一脚发现：
 
-## 快速开始
+- 正文字太小，投屏后看不清；
+- 标题太长，一行只放得下一两个字；
+- 内容压到页面最底部，被翻页圆点挡住；
+- 深色底配深色字，自己屏幕上看得见，投影上糊成一片；
+- 交出去才发现整页是张图，对方改不了字。
+
+这些都不是"审美问题"，全都是**能算出来的数字**。这个项目就是把这些数字写成检查，跑一遍就知道哪页要改。
+
+## 怎么开始
 
 ```bash
 git clone https://github.com/Cloudbreak-Dawn/CDL-PPT.git
 cd CDL-PPT
+python -m pip install -r requirements.txt
 node tools/ppt_doctor.mjs
 ```
 
-期望最后一行 `✓ 全部通过`。任一项 × 说明环境缺东西（详见输出里的提示）。
+最后一条命令会自检 8 项，**全绿就说明装好了**，可以开始用。装不上或换新电脑，看 [docs/DEPLOY.md](docs/DEPLOY.md)（三档体积、分步命令）。
 
-依赖：
-
-| 工具 | 需要 | 说明 |
-|---|---|---|
-| 全部 `node` 脚本 | Node ≥ 18 | **零第三方依赖**，不需要 `npm install` |
-| `pptx_check.py` / `build_mixed.py` | Python ≥ 3.9 + `python-pptx` | `pip install -r requirements.txt` |
-| `clean_bg.py` | `numpy` `pillow` `onnxruntime` + LaMa ONNX 模型 | `pip install -r requirements-clean-bg.txt`；模型不随仓库分发 |
-
-### 跨平台
-
-| 平台 | 状态 | 说明 |
-|---|---|---|
-| Windows | 主力验证 | 路径、控制台编码（GBK→UTF-8）都已处理 |
-| Linux / macOS | **CI 每次跑** | GitHub Actions 在 ubuntu + windows 双平台跑 `ppt_doctor`，红了就是移植性坏了 |
-
-- Python 寻找顺序：`PPT_PYTHON` 环境变量 → `python` → `python3` → `py`，且要求能 `import pptx`；
-- 非 Windows 上 `clean_bg.py` 用 `nice(10)` 降优先级，Windows 用 `SetPriorityClass`；
-- 字体（仿宋/宋体）是 Windows 自带的，非 Windows 生成 pptx 时会走字体回退，**排版观感需实机确认**。
-
-## 四条闸门分别管什么
-
-### 1. `pptx_check.py` — pptx 交付前必跑
+日常就三条命令：
 
 ```bash
-python tools/pptx_check.py deck.pptx
-python tools/pptx_check.py deck.pptx --json
-python tools/pptx_check.py deck.pptx --strict     # 警告也算失败
+node tools/lint_deck.mjs deck.html          # HTML 幻灯片：版式、字号、颜色有没有乱来
+python tools/pptx_check.py deck.pptx        # PPT 文件：有没有空页、越界、字太小、整页是图
+node tools/palette_check.mjs --file 配色.md  # 配色：文字和底色对比度够不够
 ```
 
-| 代号 | 判据 | 阈值 |
-|---|---|---|
-| E1 | 空页（无字无图） | 0 容忍 |
-| E2 | 形状越出页面边界 | 容差 0.05 in |
-| E3 | 字号 | <9pt 错；9–12.4pt 且 >20 字告警 |
-| E4 | 最大字号文本块长度 | >24 字 报错 |
-| W2 | 满页大图 **且** 零文本框 | 判为「图片页，文字不可编辑」 |
+## 里面其实是三块东西
 
-输出末尾固定给「页数｜原生文本框数｜图片页数」——交付说明里的数字直接引用，不要手数。
+**一、内容规范化**
+先定一句话结论，再搭叙事链，最后才排页面。配套 8 个固定版式（封面 / 章节 / 观点 / 三卡 / 对比 / 时间线 / 数据 / 收束），避免每次重新发明结构。细则见 [docs/SKILL-narrative.md](docs/SKILL-narrative.md) 和 [docs/SKILL-ppt.md](docs/SKILL-ppt.md)。
 
-> 有底图不等于图片页：本工作流正常形态是「无字底图 + 原生文字」。只有满页大图且一个文本框都没有，才判图片页。
+**二、验收闸门**
+就是上面那三条命令，外加一条"渲染后实测"——量出这页到底溢出多少像素、底部空了多少、标题离正文多近：`node tools/measure_deck.mjs`。阈值和修法写在 [docs/WORKFLOW.md](docs/WORKFLOW.md)，踩过的坑在 [docs/PITFALLS.md](docs/PITFALLS.md)。
 
-### 2. `lint_deck.mjs` — HTML 幻灯片静态检查
+**三、图片转可编辑**
+整页是图片的 PPT（比如别人发来的成品），用 `slidemuse` 的 editppt 流水线拆成原生文字：先用 LaMa 把底图上的字抹掉，再按原位置叠上可编辑文本框。抹字工具是 `tools/clean_bg.py`，操作说明在 [docs/SKILL-image-to-editable.md](docs/SKILL-image-to-editable.md)。
 
-```bash
-node tools/lint_deck.mjs deck.html
-node tools/lint_deck.mjs deck.html --legacy    # 老稿体检，版式/节奏降为警告
-node tools/lint_deck.mjs deck.html --json
-```
+> 抹字要额外装 `numpy / pillow / onnxruntime`，还要自备 LaMa 模型（约 200 MB，不随仓库分发）。只用前两块的话不用装这些。
 
-- 每页必须标 `data-layout`（C1–C8 白名单）与 `data-theme`（light/dark/accent），连续 3 页同主题算错；
-- 拦：emoji 当图标、inline 裸 hex、图片缺 `data-image-slot`、SVG 里写 `<text>`、<20px 配 `font-weight ≤300`、字号 <14px、导航四件套缺失。
+## 它不是什么
 
-| ID | 版式 | ID | 版式 |
-|---|---|---|---|
-| C1 | 封面 | C5 | 双栏对比 |
-| C2 | 章节分隔 | C6 | 横向时间线 |
-| C3 | 观点大字/引用 | C7 | 数据面板 |
-| C4 | 三卡要点 | C8 | 收束 |
+- 不是排版软件，不生成设计稿——它只告诉你"哪页有问题"；
+- 不联网、不上传你的文件，全部在本机跑；
+- 没有 AI 生图，图该你自己准备。
 
-### 3. `measure_deck.mjs` — 渲染后实测（静态查不出的部分）
+## 它是怎么来的
 
-本机没有 Playwright 包也能用，拆两步：
-
-```bash
-node tools/measure_deck.mjs --emit            # 打印一段可直接粘进浏览器 console 的函数
-node tools/measure_deck.mjs --analyze measure.json
-```
-
-| 指标 | 红线 |
-|---|---|
-| 溢出（top/bottom/scroll） | >4px 即错；1–40 微量修 / 40–90 压间距 / 90–160 压标题 / 160+ 换版式 |
-| 正文最低处 vs 导航安全线 | 不得超页高 ×0.93（页脚类不计） |
-| 底部空白 | >170px 且内容占比 <74% 告警（封面/章节/收束豁免） |
-| 标题到下个内容 | 大标题 ≥32px、局部 ≥14px |
-
-装了 `playwright` 的话可以一步跑：`node tools/measure_deck.mjs --run deck.html`。
-
-### 4. `palette_check.mjs` — 配色对比度
-
-```bash
-node tools/palette_check.mjs --fg "#c3a063" --bg "#fbf8f2" --role text
-node tools/palette_check.mjs --file docs/palette.md --bg "#fbf8f2"
-```
-
-WCAG 2.x：正文 ≥4.5、大字/图形 ≥3.0。按变量名自动判角色（`--bg/--card-bg/--accent-light` 这类表面色不参与文字判定），不达标会给「变深到能过」的近似值。
-
-`docs/palette.md` 里有一套实测过的红金配色（含金色只有 2.32:1、禁止当正文的结论）。
-
-## 目录
-
-```
-CDL-PPT/
-├── tools/          四个闸门 + doctor + build_mixed.py（pptx 生成器）+ clean_bg.py（抹字）
-├── fixtures/       lint 阳性/阴性对照、示例 deck.json
-├── docs/           工作流说明、配色、坑表、设计笔记、各环节操作手册
-└── package.json    只有 scripts，无依赖
-```
-
-新电脑从零部署看 [docs/DEPLOY.md](docs/DEPLOY.md)（三档体积、分步命令、离线包清单）。
-
-推荐阅读顺序：`docs/WORKFLOW.md`（判断树 + 命令 + 期望数字）→ `docs/PITFALLS.md`（踩过的坑）→ `docs/DESIGN-NOTES.md`（为什么这样设计）。
-
-## build_mixed.py：从 JSON 生成原生 pptx
-
-```bash
-python tools/build_mixed.py fixtures/example_deck.json out.pptx
-```
-
-文字、形状、页码全部原生对象，改字改色随时能改。`example_deck.json` 是页面结构的示例。
-
-## clean_bg.py：把底图上的字抹掉
-
-```bash
-export LAMA_MODEL=/path/to/lama_fp32.onnx
-python tools/clean_bg.py src.png --plan plan.json --out clean.png --backend lama
-```
-
-用于「图片型 PPT → 可编辑」：保留边框/插画/笔触，只吃掉文字，再叠原生文本框。模型权重不随仓库分发（体积与许可原因），请自备 LaMa ONNX；`--backend opencv|interp` 可无模型运行。
+不是从零发明：内容部分来自自己的汇报流程沉淀；验收阈值参考了开源项目 [guizang-ppt-skill](https://github.com/op7418/guizang-ppt-skill) 的思路（**只借鉴方法，没有复制代码**，它是 AGPL-3.0，本项目是 MIT）；图片转可编辑借用 `slidemuse`（MIT，作者风清云影）的编排能力。出处与许可边界见 [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md)。
 
 ## 已知限制
 
-1. `pptx_check.py` 只算对象模型（字号/边界/长度），**不能替代实渲染目视**：文字实际换行与遮挡仍需导出 PNG 检查。
-2. `measure_deck.mjs` 的渲染测量需要浏览器（Playwright 或 DevTools console），默认两步法；`--run` 需自行 `npm i playwright`。
-3. 配色分两种编码：HTML 用 CSS 变量，pptx 用 RGB 直填；改色时两处同步（见 `docs/palette.md` 边界说明）。
-4. 阈值写死在脚本头部常量里，改完请重跑 `ppt_doctor.mjs`。
+1. `pptx_check.py` 只看文件结构（字号、位置、长度），**不能替代导出图片后亲眼检查**——文字实际怎么换行、有没有遮挡，还得看一眼。
+2. "渲染后实测"要开浏览器，没装 Playwright 时走"复制一段代码到浏览器控制台"的两步法。
+3. 字体用的是系统宋体/仿宋，macOS/Linux 上会回退，观感需要实机确认。
 
 ## 许可
 
-代码 MIT © 2026 Cloudbreak-Dawn。第三方项目与素材的出处见 [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md)。
+MIT © 2026 Cloudbreak-Dawn。第三方出处见 [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md)。
