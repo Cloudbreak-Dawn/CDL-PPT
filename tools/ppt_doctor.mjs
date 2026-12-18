@@ -158,7 +158,7 @@ check('D7', 'pptx_check.py 可编译', () => {
 });
 
 // D8 「要不要转换为可编辑」这道单选题必须还在（防止文档改着改着把这道闸门弄丢）
-check('D8', '可编辑闸门三处齐备', () => {
+check('D8', '路线+可编辑闸门齐备', () => {
   // 技能布局读 skills/，仓库布局读 docs/ —— 两种路径都给，别用 basename 拼（会拼成 SKILL-SKILL.md）
   const spots = [
     [[sh('ppt\\SKILL.md'), path.join(ROOT, 'docs', 'SKILL-ppt.md')], '要不要转换为可编辑'],
@@ -172,8 +172,18 @@ check('D8', '可编辑闸门三处齐备', () => {
   const flowCands = [path.join(ROOT, 'docs', 'WORKFLOW.md'), path.join(ROOT, '交接_PPT工作流_20261213.md')];
   const flow = flowCands.find((f) => existsSync(f) && readFileSync(f, 'utf8').includes('要不要转换为可编辑'));
   if (!flow) miss.push('WORKFLOW.md');
+
+  // 第 0 问：路线选择（Kimi / CDL-PPT）也必须在，否则新人又直接进流程
+  const routeChecks = [
+    [[sh('ppt\\SKILL.md'), path.join(ROOT, 'docs', 'SKILL-ppt.md')], '用 Kimi 做，还是用 CDL-PPT'],
+    [[path.join(ROOT, 'docs', 'WORKFLOW.md'), path.join(ROOT, '交接_PPT工作流_20261213.md')], 'Kimi 还是 CDL-PPT'],
+  ];
+  for (const [cands, needle] of routeChecks) {
+    const hit = cands.find((f) => existsSync(f) && readFileSync(f, 'utf8').includes(needle));
+    if (!hit) miss.push(`路线选择:${needle}`);
+  }
   if (miss.length) throw new Error(`找不到该问句：${miss.join('、')}`);
-  return `${spots.length + 1} 处`;
+  return `${spots.length + 1 + routeChecks.length} 处`;
 });
 
 if (deck) {
