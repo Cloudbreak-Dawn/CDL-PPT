@@ -175,8 +175,8 @@ check('D8', '路线+可编辑闸门齐备', () => {
 
   // 第 0 问：路线选择（Kimi / CDL-PPT）也必须在，否则新人又直接进流程
   const routeChecks = [
-    [[sh('ppt\\SKILL.md'), path.join(ROOT, 'docs', 'SKILL-ppt.md')], '用 Kimi 做，还是用 CDL-PPT'],
-    [[path.join(ROOT, 'docs', 'WORKFLOW.md'), path.join(ROOT, '交接_PPT工作流_20261213.md')], 'Kimi 还是 CDL-PPT'],
+    [[sh('ppt\\SKILL.md'), path.join(ROOT, 'docs', 'SKILL-ppt.md')], '只用 DeepSeek'],
+    [[path.join(ROOT, 'docs', 'WORKFLOW.md'), path.join(ROOT, '交接_PPT工作流_20261213.md')], '只用 DeepSeek'],
   ];
   for (const [cands, needle] of routeChecks) {
     const hit = cands.find((f) => existsSync(f) && readFileSync(f, 'utf8').includes(needle));
